@@ -116,9 +116,12 @@ GitHub release.
 
 ## Disclaimer
 
-roketto is an unofficial client, not affiliated with Z-Library. It hosts no
-books. What you may download depends on the laws where you live, and you are
-responsible for how you use it.
+roketto is an unofficial client, not affiliated with Z-Library. It hosts,
+stores and distributes nothing: it downloads with your own account into your
+own folder. It is meant for works you have the right to download, such as
+those in the public domain or under an open license. What that covers depends
+on the laws where you live and on Z-Library's terms, and you are responsible
+for what you download.
 
 ## License
 
