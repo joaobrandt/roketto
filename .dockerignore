@@ -1,0 +1,7 @@
+# Send only the sources to the build, so .env and its password never end up
+# in an image.
+*
+!go.mod
+!go.sum
+!*.go
+!internal

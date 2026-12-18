@@ -1,0 +1,18 @@
+[env]
+_.file = ".env"
+
+[tasks.build]
+description = "Build the roketto binary"
+run = "go build -o roketto ."
+sources = ["go.mod", "go.sum", "**/*.go", "internal/web/templates/*", "internal/web/static/*"]
+outputs = ["roketto"]
+
+[tasks.run]
+description = "Build and run roketto, e.g. `mise run run search jane austen`"
+depends = ["build"]
+run = "./roketto"
+
+[tasks.serve]
+description = "Build roketto and serve the search page on http://localhost:8080"
+depends = ["build"]
+run = "./roketto serve"

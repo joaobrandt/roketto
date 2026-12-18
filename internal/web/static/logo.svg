@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Styled after BookOrbit's icon: a rounded tile with a white Lucide line
+       icon filling its safe zone. The tile is the page background colour
+       from style.css, so on the page only the rocket shows. Rocket icon from
+       Lucide (https://lucide.dev), ISC License, (c) Lucide Icons and
+       Contributors. -->
+  <rect width="512" height="512" rx="96" fill="#121212"/>
+  <!-- The 24x24 icon scaled by 14 and centred: it spans 88-424 on each axis. -->
+  <g
+    transform="translate(88, 88) scale(14)"
+    fill="none"
+    stroke="#fff"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/>
+    <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/>
+    <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>
+  </g>
+</svg>

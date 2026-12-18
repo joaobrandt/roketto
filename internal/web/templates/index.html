@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121212">
+  <title>{{if .Query}}{{.Query}} · {{end}}roketto</title>
+  <link rel="icon" href="{{asset "favicon.ico"}}" sizes="any">
+  <link rel="icon" href="{{asset "favicon.svg"}}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{asset "apple-touch-icon.png"}}">
+  <link rel="stylesheet" href="{{asset "style.css"}}">
+  <script src="{{asset "app.js"}}" defer></script>
+  <script>
+    // Applied before the results render, so a saved density never flashes the
+    // default layout first. app.js owns the control that changes it.
+    try { const d = localStorage.getItem("roketto.density"); if (d) document.documentElement.dataset.density = d; } catch {}
+  </script>
+</head>
+<body data-downloads="{{path "/downloads"}}">
+<main>
+{{- if .Searched}}
+  <header class="topbar">
+    <a href="{{path "/"}}" class="logo" aria-label="roketto home">{{template "logo"}}</a>
+    {{template "searchbar" .}}
+    <div class="launches-slot">{{template "launches" .}}</div>
+  </header>
+
+  <section class="results">
+    {{- if .Err}}
+    <div class="error" role="alert">{{.Err}}</div>
+    {{- else}}
+    <div class="results-head">
+      <label class="sort">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5"/></svg>
+        <select id="sort" name="sort" form="search" aria-label="Sort results">
+          {{- range .Sorts}}
+          <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+          {{- end}}
+        </select>
+      </label>
+      <div class="head-right">
+        <span class="count">{{len .Books}} result{{if ne (len .Books) 1}}s{{end}}</span>
+        {{- if .Books}}
+        <div class="density" role="radiogroup" aria-label="Card display density" hidden>
+          {{- range .Densities}}
+          <button type="button" role="radio" value="{{.Value}}" aria-label="{{.Label}}" data-tooltip="{{.Label}}" aria-checked="{{.Default}}" tabindex="{{if .Default}}0{{else}}-1{{end}}">{{gridIcon .Grid}}</button>
+          {{- end}}
+        </div>
+        {{- end}}
+      </div>
+    </div>
+
+    {{- if .Books}}
+    <div class="grid">
+      {{- range $i, $b := .Books}}
+      <article class="card" style="animation-delay: {{delay $i}}">
+        <div class="cover">
+          <span class="no-cover">No Cover</span>
+          {{- if $b.Cover}}
+          <img src="{{$b.Cover}}" alt="" loading="lazy" referrerpolicy="no-referrer">
+          {{- end}}
+        </div>
+        <div class="card-body">
+          <h3 title="{{$b.Title}}">
+            {{- with $b.URL}}<a href="{{.}}" target="_blank" rel="noopener noreferrer">{{$b.Title}}</a>{{else}}{{$b.Title}}{{end -}}
+          </h3>
+          <p class="author">{{or $b.Author "Unknown author"}}</p>
+          <p class="published"{{with $b.Publisher}} title="{{.}}"{{end}}>{{or $b.Year "-"}}{{with $b.Publisher}} · {{.}}{{end}}</p>
+          <div class="card-foot">
+            <p class="meta">
+              <span>{{or $b.Language "-"}}</span><span>•</span><span>{{$b.Format}}</span>
+              {{- if $b.Size}}<span>•</span><span>{{$b.Size}}</span>{{end}}
+            </p>
+            {{- with $.Launch $b.MD5}}
+            <form class="launch" method="post" action="{{path "/downloads"}}">
+              <input type="hidden" name="md5" value="{{$b.MD5}}">
+              <input type="hidden" name="ref" value="{{$b.Ref}}">
+              <input type="hidden" name="title" value="{{$b.Title}}">
+              <input type="hidden" name="author" value="{{$b.Author}}">
+              <input type="hidden" name="year" value="{{$b.Year}}">
+              <input type="hidden" name="format" value="{{$b.Format}}">
+              <button class="button launch-button" type="submit" data-state="{{.State}}" style="--progress: {{.Percent}}%"{{if .Disabled}} disabled{{end}}{{with .Detail}} title="{{.}}"{{end}}>
+                {{- template "rocket-upright"}}
+                {{- template "rocket"}}
+                {{- template "orbit"}}
+                {{- template "burst"}}
+                <span class="label">{{.Label}}</span>
+              </button>
+            </form>
+            {{- end}}
+          </div>
+        </div>
+      </article>
+      {{- end}}
+    </div>
+    {{- with .NextPage}}
+    <a class="button more" href="{{.}}">Load more</a>
+    {{- end}}
+    {{- else}}
+    <p class="empty">No results found.</p>
+    {{- end}}
+    {{- end}}
+  </section>
+{{- else}}
+  <section class="hero">
+    <h1>{{template "logo"}} Book Search</h1>
+    {{template "searchbar" .}}
+  </section>
+{{- end}}
+</main>
+{{- /* The AGPL asks that a modified roketto served to others offer them its
+   source: a fork points this link at its own. */}}
+<footer>roketto · <a href="https://github.com/joaobrandt/roketto" target="_blank" rel="noopener noreferrer">Source code</a></footer>
+{{- /* Says when a launch lands or fails, for screen readers only. */}}
+<p class="announcer" role="status"></p>
+{{- /* Says why a launch could not start, for a few seconds. */}}
+<p class="toast" role="alert" hidden></p>
+{{- if not .Searched}}
+{{template "launches" .}}
+{{- end}}
+</body>
+</html>
+
+{{/* The launches status: right of the search bar on a results page, and
+     floating at the top of the page on the home page, which has no bar to
+     sit beside. app.js fills it in and floats it once the bar scrolls away. */}}
+{{define "launches" -}}
+<aside class="launches{{if not .Searched}} floating{{end}}" aria-label="Launches"{{if not .Launched}} hidden{{end}}>
+  <button type="button" class="launches-toggle" aria-expanded="false" aria-controls="launches-panel" aria-label="Launches">
+    {{- template "rocket"}}
+    <span class="launches-summary">
+      <span class="launches-headline"></span>
+      <span class="launches-current"></span>
+    </span>
+    <span class="launches-count"></span>
+    <span class="launches-progress"></span>
+  </button>
+  <div class="launches-panel" id="launches-panel" hidden>
+    <div class="launches-head">
+      <h2>Launches</h2>
+      <button type="button" class="launches-clear" hidden>Clear finished</button>
+    </div>
+    <p class="launches-allowance" hidden></p>
+    <ol class="launches-list"></ol>
+  </div>
+</aside>
+{{- end}}
+
+{{define "rocket" -}}
+<svg class="rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/>{{template "rocket-hull"}}</svg>
+{{- end}}
+
+{{/* The logo's rocket without its flame, turned to point straight up with
+     its middle at the middle of the box. */}}
+{{define "rocket-upright" -}}
+<svg class="rocket-upright" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12) rotate(-45) translate(-15 -9)">{{template "rocket-hull"}}</g></svg>
+{{- end}}
+
+{{/* Lucide's rocket, as in the logo, but for the flame. */}}
+{{define "rocket-hull" -}}
+<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>
+{{- end}}
+
+{{define "orbit" -}}
+<svg class="orbit" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.341 6.484A10 10 0 0 1 10.266 21.85"/><path d="M3.659 17.516A10 10 0 0 1 13.74 2.152"/><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/></svg>
+{{- end}}
+
+{{/* A comic-book explosion, for a launch that failed. */}}
+{{define "burst" -}}
+<svg class="burst" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2.2 14.4 7.2 18.2 6.5 16.4 10.3 21.2 12 16.9 13.9 17.4 16.8 14.2 16.3 13.4 21.8 10.7 17.4 7.7 18.9 7.9 15.2 2.8 15.2 6.2 12 4.7 9.4 7.9 8.8 7.2 4.2 10.8 7.1z"/></svg>
+{{- end}}
+
+{{define "logo" -}}
+<img class="logo-mark" src="{{asset "logo.svg"}}" alt="">
+{{- end}}
+
+{{define "searchbar" -}}
+<form id="search" class="search" action="{{path "/"}}" method="get" role="search">
+  <div class="searchbar">
+    <label class="field">
+      <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
+      <select name="field" aria-label="Search field">
+        {{- range .Fields}}
+        <option value="{{.Value}}" data-placeholder="{{placeholder .Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+        {{- end}}
+      </select>
+      <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+    </label>
+    <input type="search" name="q" value="{{.Query}}" placeholder="{{.Placeholder}}" aria-label="Search" autocomplete="off" {{if not .Searched}}autofocus{{end}} required>
+    <button type="button" class="icon-button clear" aria-label="Clear search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6l12 12"/></svg>
+    </button>
+    <button type="button" class="icon-button options-toggle{{if .Filtered}} filtered{{end}}" aria-label="Search options{{if .Filtered}} (filters active){{end}}" aria-controls="options" aria-expanded="{{.OptionsOpen}}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"/></svg>
+    </button>
+    <button type="submit" class="search-button" aria-label="Search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+    </button>
+  </div>
+
+  <div id="options" class="options"{{if not .OptionsOpen}} hidden{{end}}>
+    {{template "multi" .Languages}}
+    {{template "multi" .Formats}}
+  </div>
+</form>
+{{- end}}
+
+{{define "multi" -}}
+<div class="control">
+  <span class="control-label">{{.Label}}</span>
+  <details class="dropdown">
+    <summary class="input"><span class="summary" data-empty="{{.Empty}}">{{.Summary}}</span>
+      <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+    </summary>
+    <div class="menu">
+      {{- $name := .Name}}
+      {{- range .Choices}}
+      <label class="check"><input type="checkbox" name="{{$name}}" value="{{.Value}}" data-label="{{.Label}}"{{if .Selected}} checked{{end}}> {{.Label}}</label>
+      {{- end}}
+    </div>
+  </details>
+</div>
+{{- end}}
