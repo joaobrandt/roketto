@@ -56,11 +56,14 @@ ZLIB_URL=z-lib.example ZLIB_EMAIL=you@example.com ZLIB_PASSWORD=your-password \
   DOWNLOAD_FOLDER=~/books ./roketto serve
 ```
 
-**Choosing a domain.** Z-Library's domains change often, so roketto has none
-built in. Z-Library announces its current ones on its official channels, and
-[open-slum.org](https://open-slum.org) shows which of them answer. Use one that
-answers `https://<domain>/eapi/info/domains` with JSON: roketto does not try to
-pass the browser check some of them show instead.
+**Choosing a domain.** roketto sends your password to the domains in
+`ZLIB_URL`, so take them only from Z-Library's official announcements, never
+from a search engine or a list of mirrors. Look-alike phishing sites are
+common, and a mirror run by someone else sees everything sent to it. Give
+roketto a password you use for Z-Library alone. The domains change often, so
+roketto has none built in. Pick one that answers
+`https://<domain>/eapi/info/domains` with JSON: roketto does not try to pass
+the browser check some of them show instead.
 
 **Keep it private.** roketto has no login of its own, and anyone who reaches
 the page downloads as your account. Keep it on a private network, or behind a
