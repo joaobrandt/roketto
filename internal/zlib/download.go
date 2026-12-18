@@ -100,7 +100,9 @@ func (c *Client) fileLink(ctx context.Context, base, id, hash string) (fileLink,
 	}
 	u, err := url.Parse(raw)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return fileLink{}, fmt.Errorf("zlib: download: %q is not a download link", raw)
+		// The link is left out, as withoutURL leaves it out of transport
+		// errors: it may carry a token.
+		return fileLink{}, errors.New("zlib: download: Z-Library gave an unusable download link")
 	}
 	return fileLink{url: u, extension: string(answer.File.Extension)}, nil
 }

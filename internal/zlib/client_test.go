@@ -32,6 +32,7 @@ type fakeZlib struct {
 	limit  int    // downloads a day
 	refuse string // when set, the file endpoint refuses with this reason
 	noLink bool   // the file endpoint answers, but with no link
+	link   string // when set, the file endpoint gives this link instead
 
 	mu         sync.Mutex
 	wall       bool
@@ -104,8 +105,12 @@ func (f *fakeZlib) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprint(w, `{"success":1,"file":{"allowDownload":false}}`)
 		default:
 			f.today++
+			link := f.link
+			if link == "" {
+				link = "http://" + r.Host + "/files/7"
+			}
 			fmt.Fprintf(w, `{"success":1,"file":{"description":"Dune","author":"Frank Herbert","extension":"epub",
-				"allowDownload":true,"downloadLink":"http://%s/files/7"}}`, r.Host)
+				"allowDownload":true,"downloadLink":%q}}`, link)
 		}
 	case "/files/7":
 		_, f.fileCookie = r.Header["Cookie"]

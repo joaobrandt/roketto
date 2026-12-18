@@ -56,6 +56,16 @@ func TestOpenRefused(t *testing.T) {
 	}
 }
 
+// A link that cannot be fetched is kept out of the error, which is logged and
+// shown on the page: it may carry a token.
+func TestOpenUnusableLink(t *testing.T) {
+	const link = "ftp://files.example/7?token=s3cret"
+	_, err := signedIn(t, &fakeZlib{limit: 10, link: link}).Open(t.Context(), "7/abc")
+	if err == nil || strings.Contains(err.Error(), "s3cret") {
+		t.Errorf("Open = %v, want an error that leaves out the link", err)
+	}
+}
+
 func TestOpenInvalidRef(t *testing.T) {
 	f := &fakeZlib{}
 	c := signedIn(t, f)
