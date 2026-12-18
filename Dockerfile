@@ -29,6 +29,9 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # in, searches and downloads over https.
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/roketto /roketto
+# The licenses travel with the binary: roketto's own, and those of the icons
+# it embeds.
+COPY LICENSE THIRD_PARTY_NOTICES /usr/share/doc/roketto/
 EXPOSE 8080
 ENTRYPOINT ["/roketto"]
 # Inside a container, localhost is unreachable from outside it, so listen on

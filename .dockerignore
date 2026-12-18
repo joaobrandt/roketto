@@ -5,3 +5,5 @@
 !go.sum
 !*.go
 !internal
+!LICENSE
+!THIRD_PARTY_NOTICES
